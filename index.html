@@ -82,7 +82,7 @@ h1{font-size:30px;margin:8px 0 6px}
 <div class="box pt" id="pt"></div>
 <div class="sec"><h2>단계별 의사결정 트리</h2><span class="pill">5단계 실시간 판정</span></div><div id="tree"></div>
 <div class="center"><button class="judge" id="judge" disabled>판정하기</button><div id="jmsg"></div></div><div class="res" id="res"></div>
-<div class="sec"><h2>전체 흐름도</h2><span class="pill">선택한 경로가 강조돼요</span></div><div class="flow" id="flow"></div>
+
 </div>
 <script>
 const STEPS=[
@@ -150,12 +150,7 @@ function render(){
  <div class="cards">${items.map(i=>`<div class="c ${i[3]?"on":""}"><div class="r"><span class="ic">${i[1]}</span><span class="bd">${i[3]?"필수":"불필요"}</span></div><b>${i[2]}</b><small>${i[3]?i[4]:"이번 상황에는 필요 없음"}</small></div>`).join("")}</div>
  <div class="info">${notes[r.iso]}</div>
  <div class="ord"><div><h4>착용 순서 (입실 전)</h4>${ch(don)}</div><div><h4>탈의 순서 (퇴실 시)</h4>${ch(doff)}</div></div>`;
- const F=[["혈액·체액·분비물 노출 위험이 있는가?","노출 시 2~4단계 확인 / 없으면 3·4단계 생략","기본","손위생 (모든 상황 필수)","처치 전후 소독·세척",true,false],
-  ["환자·오염 환경과 직접 접촉하는가?","일반 접촉: 의료용 장갑 / 침습 시술: 멸균 장갑","접촉",r.glove?(r.sterile?"멸균 장갑":"의료용 장갑"):"장갑 불필요","",r.glove,false],
-  ["의복이나 피부를 적실 위험이 있는가?","튐·오염 우려 시 방수 가운","오염",r.gown?"일회용 가운":"가운 불필요","",r.gown,skip(2)],
-  ["눈·코·입으로 튐·분무 위험이 있는가?","흡인·삽관·세척 등 점막 튐 가능 시","튐",r.face?"마스크 + 고글·안면보호구":"안면 보호 불필요","",r.face,skip(3)],
-  ["전파경로별 추가 주의가 필요한가?","접촉: 장갑+가운 · 비말: 수술용 마스크 · 공기: N95 + 음압격리실","격리",r.iso==="없음"?"추가 격리조치 없음":label+" 추가 적용",r.iso==="없음"?"표준주의(1~4단계)만 유지":"",r.iso!=="없음",false]];
- document.getElementById("flow").innerHTML=`<div class="fstart">환자 처치 시작 · 표준주의 및 전파경로 평가</div>`+F.map((f,k)=>`<div class="frow"><div class="fq ${f[6]?"off":""}"><b>${k+1}. ${f[0]}</b><small>${f[1]}</small></div><div class="fl ${f[5]&&!f[6]?"":"off"}">${f[2]}</div><div class="fa ${f[6]||!f[5]?"off":(k===4?"iso":"on")}"><b>${f[3]}</b>${f[4]?`<small>${f[4]}</small>`:""}</div></div>`).join("")+`<div class="frow" style="grid-template-columns:1fr"><div class="fend">최종 착용 PPE: ${on.join(" · ")}</div></div>`;
+
  window._txt=`[${label}] 권장 PPE: ${on.join(", ")} / 착용: ${don.join("→")} / 탈의: ${doff.join("→")}`}
 document.getElementById("reset").onclick=()=>{A=[null,null,null,null,null];judged=false;document.getElementById("jmsg").innerHTML="";render();scrollTo(0,0)};
 document.getElementById("judge").onclick=()=>{judged=true;const ok=A.every((v,k)=>skip(k)||v===ROOM.ans[k])&&ROOM.ans.every((v,k)=>v===null||A[k]===v);render();
