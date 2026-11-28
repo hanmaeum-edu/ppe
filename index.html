@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개인보호구(PPE) 선택 알고리즘</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--t:#16808a;--td:#0f6a73;--tl:#e3f2f3;--ln:#d6e1e6;--ink:#1f2a33;--mu:#6b7a86;--g:#2f7d4f;--gl:#e6f3ea;--o:#c97a1e;--ol:#fdf1e2}
+body{font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#f4f7f8;color:var(--ink)}
+.wrap{max-width:1060px;margin:0 auto;padding:22px 20px 40px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.tags span{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:14px;background:var(--tl);color:var(--td);margin-right:6px}
+h1{font-size:30px;margin:8px 0 6px}
+.lead{color:var(--mu);font-size:15px;line-height:1.6}
+.btns button{font-size:15px;font-weight:700;border-radius:10px;padding:10px 16px;cursor:pointer;margin-left:6px}
+.b1{background:#fff;border:2px solid var(--t);color:var(--td)}
+.b2{background:var(--t);border:2px solid var(--t);color:#fff}
+.box{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:16px 18px;margin-top:16px;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.k{font-size:13px;font-weight:700;color:var(--mu);margin-bottom:10px}
+.pre button{border:1.5px solid var(--ln);background:#f7fafb;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700;margin:3px 3px 3px 0;cursor:pointer;color:var(--ink)}
+.pre button.on{background:var(--t);border-color:var(--t);color:#fff}
+.sec{display:flex;justify-content:space-between;align-items:center;margin-top:26px}
+.sec h2{font-size:22px}
+.pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:12px;background:var(--tl);color:var(--td)}
+.step{background:#fff;border:1px solid var(--ln);border-left:4px solid var(--g);border-radius:14px;padding:14px 16px;margin-top:12px}
+.step.skip{opacity:.5;border-left-color:#c3cdd3}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.st{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800}
+.sn{width:26px;height:26px;border-radius:7px;background:var(--g);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center}
+.step.skip .sn{background:#c3cdd3}
+.ops{display:grid;gap:10px;margin-top:12px}
+.op{border:1.5px solid var(--ln);background:#f7fafb;border-radius:10px;padding:10px 14px;cursor:pointer;text-align:left}
+.op b{display:block;font-size:15px}
+.op small{display:block;font-size:12.5px;color:var(--mu);margin-top:3px}
+.op.on{border:2px solid var(--t);background:var(--tl)}
+.step.skip .op{cursor:default}
+.res{background:#fff;border:1px solid var(--ln);border-left:4px solid var(--o);border-radius:16px;padding:18px;margin-top:18px}
+.res h3{font-size:24px;margin:8px 0 4px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.c{border:1.5px solid var(--ln);border-radius:12px;padding:12px;min-height:118px;color:#a2adb5}
+.c.on{border:2px solid var(--t);color:var(--ink)}
+.c .r{display:flex;justify-content:space-between;align-items:center}
+.c .ic{font-size:20px}
+.c .bd{font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px;background:#eef2f4;color:#9aa6ad}
+.c.on .bd{background:var(--gl);color:var(--g)}
+.c b{display:block;font-size:15px;margin-top:10px}
+.c small{display:block;font-size:12px;margin-top:4px;line-height:1.45}
+.info{margin-top:14px;background:var(--tl);border-left:4px solid var(--t);border-radius:8px;padding:10px 14px;font-size:14px}
+.ord{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.ord div{background:#f4f7f8;border-radius:10px;padding:10px 12px}
+.ord h4{font-size:13px;color:var(--mu);margin-bottom:6px}
+.ch{display:inline-block;border:1.5px solid var(--ln);background:#fff;border-radius:8px;padding:4px 9px;font-size:13px;font-weight:700;margin:2px 0}
+.ar{color:var(--mu);margin:0 4px}
+.pt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pt div{background:#f4f7f8;border-radius:10px;padding:10px 12px}
+.pt span{display:block;font-size:12px;color:var(--mu);font-weight:700}
+.pt b{display:block;font-size:16px;margin-top:3px}
+.center{text-align:center}
+.judge{margin-top:20px;font-size:18px;font-weight:800;border:0;border-radius:12px;background:var(--t);color:#fff;padding:14px 40px;cursor:pointer}
+.judge:disabled{background:#b5c6ca;cursor:default}
+.step.bad{border-left-color:#d9534f;background:#fff7f6}
+.hint{margin-top:10px;font-size:14px;color:#b33a35;font-weight:700}
+.pass{margin-top:16px;background:#fff;border:2px solid var(--g);border-radius:16px;padding:18px}
+.pass .code{font-size:44px;font-weight:900;letter-spacing:8px;color:var(--td);margin:6px 0}
+.fail{margin-top:14px;color:#b33a35;font-weight:700;font-size:16px}
+.flow{background:#f1f6f7;border:1px solid var(--ln);border-radius:16px;padding:18px;margin-top:12px}
+.fstart,.fend{text-align:center;font-weight:800;border-radius:24px;padding:11px;margin:0 auto}
+.fstart{background:var(--t);color:#fff;width:60%}
+.fend{background:var(--tl);border:2px solid var(--t);margin-top:6px}
+.frow{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;margin-top:14px}
+.fq,.fa{border:2px solid var(--t);background:#fff;border-radius:12px;padding:12px 14px}
+.fq b{font-size:15px}.fq small,.fa small{display:block;color:var(--mu);font-size:12.5px;margin-top:4px}
+.fa b{font-size:15px}
+.fa.on{border-color:var(--g);background:var(--gl)}
+.fa.iso{border-color:var(--o);background:var(--ol)}
+.fa.off,.fq.off{border-color:#d3dde1;color:#a9b4ba;background:#fafcfc}
+.fl{text-align:center;font-size:12px;font-weight:800;color:#fff;background:var(--t);border-radius:12px;padding:3px 0;margin:0 8px}
+.fl.off{background:#fff;color:#a9b4ba;border:1px solid #d3dde1}
+</style></head><body><div class="wrap">
+<div class="top"><div><div class="tags"><span>ZEP 감염관리 훈련 팝업</span><span id="tg">표준주의 적용</span></div>
+<h1>개인보호구(PPE) 선택 알고리즘</h1>
+<p class="lead">이 환자에게 맞는 답을 5단계마다 골라 보세요. 다 고른 뒤 판정하기를 누르면 맞는지 확인해 줘요.</p></div>
+<div class="btns"><button class="b1" id="reset">처음부터 다시</button></div></div>
+<div class="box pt" id="pt"></div>
+<div class="sec"><h2>단계별 의사결정 트리</h2><span class="pill">5단계 실시간 판정</span></div><div id="tree"></div>
+<div class="center"><button class="judge" id="judge" disabled>판정하기</button><div id="jmsg"></div></div><div class="res" id="res"></div>
+<div class="sec"><h2>전체 흐름도</h2><span class="pill">선택한 경로가 강조돼요</span></div><div class="flow" id="flow"></div>
+</div>
+<script>
+const STEPS=[
+ {q:"혈액·체액·분비물 노출 위험이 있나요?",o:[["예","노출 위험 있음","채혈, 드레싱, 흡인, 체액 취급"],["아니오","노출 위험 없음","대화·문진 등 (3·4단계 생략)"]]},
+ {q:"환자·오염 환경과 직접 접촉하나요?",o:[["피부","접촉 없음 · 온전한 피부","손위생만 시행"],["체액","체액·점막·손상 피부 접촉","일회용 의료용 장갑"],["무균","무균 · 침습적 시술","멸균 장갑"]]},
+ {q:"피부나 의복이 오염·젖을 위험이 있나요?",o:[["아니오","오염 우려 없음","가운 불필요"],["예","의복·피부 튐 우려","일회용 방수 가운"]]},
+ {q:"눈·코·입으로 튐 또는 분무 위험이 있나요?",o:[["아니오","안면 튐 없음","안면 보호 불필요"],["예","안면 튐·분무 위험","마스크 + 고글 또는 안면보호구"]]},
+ {q:"전파경로별 추가 주의가 필요한가요?",o:[["없음","추가 조치 없음","표준주의만 적용"],["접촉","접촉주의","CRE·VRE·MRSA·노로 → 장갑 + 가운"],["비말","비말주의","인플루엔자·백일해 → 수술용 마스크"],["공기","공기주의","결핵·홍역·수두 → N95 + 음압격리실"],["혈액","혈액주의","B형·C형간염 등 → 주사침 자상 주의"]]}
+];
+const ROOMS={
+0:{pt:[["환자","박○○ (여, 81세)"],["진단명","천골부 욕창 3단계"],["검사결과","상처 배양 음성"],["지금 할 일","욕창 드레싱"]],
+ ans:["예","체액","예","아니오","없음"],code:"0000",
+ hint:["상처에서 나오는 삼출물을 떠올려 보세요.","드레싱하려면 상처 주변을 만져야 해요.","삼출물이 많은 상처예요. 드레싱하는 동안 옷이 닿을까요?","드레싱할 때 얼굴까지 튈까요?","상처 배양 결과가 음성이에요."],
+ msg:"맞아요! 표준주의예요. 격리는 필요 없지만 삼출물이 많아서 장갑과 가운을 입어요."},
+1:{pt:[["환자","김○○ (남, 72세)"],["진단명","요로감염(UTI)"],["검사결과","소변 배양 CRE 양성"],["지금 할 일","활력징후 측정"]],
+ ans:["아니오","피부",null,null,"접촉"],code:"0111",
+ hint:["활력징후 측정에서 혈액이나 체액에 닿을까요?","혈압을 잴 때 닿는 곳은 온전한 피부예요.","","","소변 배양 결과를 다시 보세요. CRE는 어떻게 옮을까요?"],
+ msg:"맞아요! 접촉주의 환자예요. 가운과 장갑을 입고, 혈압계·체온계는 이 환자 전용으로 써요."},
+2:{pt:[["환자","이○○ (여, 45세)"],["진단명","인플루엔자 A"],["검사결과","비인두 신속항원 양성"],["지금 할 일","체온 측정"]],
+ ans:["아니오","피부",null,null,"비말"],code:"0112",
+ hint:["체온을 잴 때 혈액이나 체액에 닿을까요?","체온계가 닿는 곳은 온전한 피부예요.","","","인플루엔자는 기침할 때 나오는 침방울로 옮아요."],
+ msg:"맞아요! 비말주의 환자예요. 병실에 들어갈 때 수술용 마스크를 써요."},
+3:{pt:[["환자","최○○ (남, 63세)"],["진단명","폐결핵"],["검사결과","객담 AFB 도말 양성"],["지금 할 일","활력징후 측정"]],
+ ans:["아니오","피부",null,null,"공기"],code:"0119",
+ hint:["활력징후 측정에서 혈액이나 체액에 닿을까요?","혈압을 잴 때 닿는 곳은 온전한 피부예요.","","","결핵균은 아주 작아서 공기 중에 오래 떠다녀요."],
+ msg:"맞아요! 공기주의 환자예요. N95를 쓰고 끈 두 개를 모두 건 뒤 숨을 내쉬어 밀착을 확인해요."}};
+const ROOM=ROOMS[new URLSearchParams(location.search).get("room")||0];
+const PRESETS_UNUSED=[
+ ["일반 문진 · 활력징후",["아니오","없음",null,null,"없음"]],
+ ["채혈 · 정맥주사",["예","일반","아니오","아니오","없음"]],
+ ["기도 흡인 · 분무 시술",["예","일반","예","예","없음"]],
+ ["접촉주의 (CRE · MRSA)",["예","일반","예","아니오","접촉"]],
+ ["비말주의 (인플루엔자)",["아니오","없음",null,null,"비말"]],
+ ["공기주의 (결핵 · 홍역)",["아니오","없음",null,null,"공기"]],
+ ["혈액주의 (B형간염 채혈)",["예","일반","아니오","아니오","혈액"]]
+];
+let A=[null,null,null,null,null],judged=false;
+const skip=k=>(k===2||k===3)&&A[0]==="아니오";
+function calc(){const s=A,iso=s[4]||"없음";
+ const glove=s[1]==="체액"||s[1]==="무균"||iso==="접촉", sterile=s[1]==="무균";
+ const gown=(!skip(2)&&s[2]==="예")||iso==="접촉";
+ const face=!skip(3)&&s[3]==="예";
+ const n95=iso==="공기", mask=(face||iso==="비말")&&!n95;
+ return{glove,sterile,gown,face,mask,n95,iso}}
+function render(){
+ const r=calc(),label={없음:"표준주의 적용",접촉:"접촉주의",비말:"비말주의",공기:"공기주의",혈액:"혈액주의"}[r.iso];
+ document.getElementById("tg").textContent=label;
+ document.getElementById("pt").innerHTML=ROOM.pt.map(p=>`<div><span>${p[0]}</span><b>${p[1]}</b></div>`).join("");
+ document.getElementById("tree").innerHTML=STEPS.map((s,k)=>{const sel=s.o.find(o=>o[0]===A[k]);
+  const bad=judged&&!skip(k)&&ROOM.ans[k]!==null&&A[k]!==ROOM.ans[k];return `<div class="step ${skip(k)?"skip":""} ${bad?"bad":""}"><div class="sh"><div class="st"><span class="sn">${k+1}</span>${s.q}</div><span class="pill">${skip(k)?"생략":(sel?sel[1]:"선택 전")}</span></div>
+  <div class="ops" style="grid-template-columns:repeat(${s.o.length},1fr)">${s.o.map(o=>`<button class="op ${A[k]===o[0]&&!skip(k)?"on":""}" data-k="${k}" data-v="${o[0]}" ${skip(k)?"disabled":""}><b>${o[1]}</b><small>${o[2]}</small></button>`).join("")}</div>${bad&&ROOM.hint[k]?`<div class="hint">다시 생각해 볼까요? ${ROOM.hint[k]}</div>`:""}</div>`}).join("");
+ document.querySelectorAll(".op").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;A[k]=b.dataset.v;judged=false;document.getElementById("jmsg").innerHTML="";render()});
+ const done=A.every((v,k)=>skip(k)||v);document.getElementById("judge").disabled=!done;
+ const items=[["hand","💧","손위생",true,"처치 전후 손위생 (설사·C.difficile·노로 의심 시 물과 비누)"],
+  ["glove","✋","장갑",r.glove,r.sterile?"멸균 장갑":"일회용 의료용 장갑"],
+  ["mask","😷",r.n95?"N95":"마스크",r.mask||r.n95,r.n95?"N95 + 밀착 확인, 음압격리실":"수술용 마스크"],
+  ["eye","🥽","눈·안면 보호구",r.face,"고글 또는 안면보호구"],
+  ["gown","👕","가운",r.gown,r.iso==="접촉"?"일회용 가운 (접촉주의 병실 입실 시)":"일회용 방수 가운"]];
+ const on=items.filter(i=>i[3]).map(i=>i[2]);
+ const don=["손위생"].concat(r.gown?["가운"]:[],r.n95?["N95"]:r.mask?["마스크"]:[],r.face?["고글·안면보호구"]:[],r.glove?["장갑"]:[]);
+ const doff=[].concat(r.glove?["장갑"]:[],r.gown?["가운"]:[],r.face?["고글·안면보호구"]:[],r.n95?["N95"]:r.mask?["마스크"]:[],["손위생"]);
+ const notes={없음:"표준주의: 모든 처치 전후 손위생을 하고, 오염된 보호구는 병실을 나가기 전에 벗어 폐기해요.",접촉:"접촉주의: 환자와 주변 환경에 닿을 때 장갑과 가운을 착용하고, 환자 전용 물품을 사용해요.",비말:"비말주의: 병실에 들어갈 때 수술용 마스크를 착용해요.",공기:"공기주의: 음압격리실 문을 닫아 두고, N95는 착용할 때마다 밀착을 확인해요.",혈액:"혈액주의: 사용한 바늘은 뚜껑을 다시 씌우지 말고 바로 손상성폐기물 용기에 버려요."};
+ const ch=a=>a.map((x,n)=>`<span class="ch">${n+1}. ${x}</span>`).join('<span class="ar">→</span>');
+ document.getElementById("res").innerHTML=`<span class="pill" style="background:var(--ol);color:var(--o)">${label}</span><h3>권장 PPE: ${on.join(" · ")}</h3>
+ <div class="cards">${items.map(i=>`<div class="c ${i[3]?"on":""}"><div class="r"><span class="ic">${i[1]}</span><span class="bd">${i[3]?"필수":"불필요"}</span></div><b>${i[2]}</b><small>${i[3]?i[4]:"이번 상황에는 필요 없음"}</small></div>`).join("")}</div>
+ <div class="info">${notes[r.iso]}</div>
+ <div class="ord"><div><h4>착용 순서 (입실 전)</h4>${ch(don)}</div><div><h4>탈의 순서 (퇴실 시)</h4>${ch(doff)}</div></div>`;
+ const F=[["혈액·체액·분비물 노출 위험이 있는가?","노출 시 2~4단계 확인 / 없으면 3·4단계 생략","기본","손위생 (모든 상황 필수)","처치 전후 소독·세척",true,false],
+  ["환자·오염 환경과 직접 접촉하는가?","일반 접촉: 의료용 장갑 / 침습 시술: 멸균 장갑","접촉",r.glove?(r.sterile?"멸균 장갑":"의료용 장갑"):"장갑 불필요","",r.glove,false],
+  ["의복이나 피부를 적실 위험이 있는가?","튐·오염 우려 시 방수 가운","오염",r.gown?"일회용 가운":"가운 불필요","",r.gown,skip(2)],
+  ["눈·코·입으로 튐·분무 위험이 있는가?","흡인·삽관·세척 등 점막 튐 가능 시","튐",r.face?"마스크 + 고글·안면보호구":"안면 보호 불필요","",r.face,skip(3)],
+  ["전파경로별 추가 주의가 필요한가?","접촉: 장갑+가운 · 비말: 수술용 마스크 · 공기: N95 + 음압격리실","격리",r.iso==="없음"?"추가 격리조치 없음":label+" 추가 적용",r.iso==="없음"?"표준주의(1~4단계)만 유지":"",r.iso!=="없음",false]];
+ document.getElementById("flow").innerHTML=`<div class="fstart">환자 처치 시작 · 표준주의 및 전파경로 평가</div>`+F.map((f,k)=>`<div class="frow"><div class="fq ${f[6]?"off":""}"><b>${k+1}. ${f[0]}</b><small>${f[1]}</small></div><div class="fl ${f[5]&&!f[6]?"":"off"}">${f[2]}</div><div class="fa ${f[6]||!f[5]?"off":(k===4?"iso":"on")}"><b>${f[3]}</b>${f[4]?`<small>${f[4]}</small>`:""}</div></div>`).join("")+`<div class="frow" style="grid-template-columns:1fr"><div class="fend">최종 착용 PPE: ${on.join(" · ")}</div></div>`;
+ window._txt=`[${label}] 권장 PPE: ${on.join(", ")} / 착용: ${don.join("→")} / 탈의: ${doff.join("→")}`}
+document.getElementById("reset").onclick=()=>{A=[null,null,null,null,null];judged=false;document.getElementById("jmsg").innerHTML="";render();scrollTo(0,0)};
+document.getElementById("judge").onclick=()=>{judged=true;const ok=A.every((v,k)=>skip(k)||v===ROOM.ans[k])&&ROOM.ans.every((v,k)=>v===null||A[k]===v);render();
+ document.getElementById("jmsg").innerHTML=ok?`<div class="pass"><b style="color:var(--g);font-size:18px">${ROOM.msg}</b><p style="margin-top:10px;color:var(--mu)">보호구 선반 비밀번호</p><div class="code">${ROOM.code}</div><p style="color:var(--mu)">창을 닫고 병실 문에 입력하세요.</p></div>`:`<div class="fail">빨간 단계를 다시 골라 보세요.</div>`;
+ if(!ok){const b=document.querySelector(".step.bad");if(b)b.scrollIntoView({behavior:"smooth",block:"center"})}};
+render();
+</script></body></html>
