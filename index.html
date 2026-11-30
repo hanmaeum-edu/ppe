@@ -74,11 +74,17 @@ h1{font-size:30px;margin:8px 0 6px}
 .fa.off,.fq.off{border-color:#d3dde1;color:#a9b4ba;background:#fafcfc}
 .fl{text-align:center;font-size:12px;font-weight:800;color:#fff;background:var(--t);border-radius:12px;padding:3px 0;margin:0 8px}
 .fl.off{background:#fff;color:#a9b4ba;border:1px solid #d3dde1}
+.nmb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px}
+.nmb input{font-size:16px;padding:8px 12px;border:1.5px solid var(--ln);border-radius:10px;font-family:inherit;width:180px}
+.nmb button{font-size:15px;font-weight:700;border:0;border-radius:10px;background:var(--t);color:#fff;padding:9px 16px;cursor:pointer;font-family:inherit}
+.nmb a{color:var(--mu);font-size:13px;text-decoration:underline;cursor:pointer}
+.nmb .need{color:var(--o);font-weight:700}
 </style></head><body><div class="wrap">
 <div class="top"><div><div class="tags"><span>ZEP 감염관리 훈련 팝업</span><span id="tg">표준주의 적용</span></div>
 <h1>개인보호구(PPE) 선택 알고리즘</h1>
 <p class="lead">이 환자에게 맞는 답을 5단계마다 골라 보세요. 다 고른 뒤 판정하기를 누르면 맞는지 확인해 줘요.</p></div>
 <div class="btns"><button class="b1" id="reset">처음부터 다시</button></div></div>
+<div class="box nmb" id="nmb"></div>
 <div class="box pt" id="pt"></div>
 <div class="sec"><h2>단계별 의사결정 트리</h2><span class="pill">5단계 실시간 판정</span></div><div id="tree"></div>
 <div class="center"><button class="judge" id="judge" disabled>판정하기</button><div id="jmsg"></div></div><div class="res" id="res"></div>
@@ -119,6 +125,19 @@ const PRESETS_UNUSED=[
  ["공기주의 (결핵 · 홍역)",["아니오","없음",null,null,"공기"]],
  ["혈액주의 (B형간염 채혈)",["예","일반","아니오","아니오","혈액"]]
 ];
+const LOG_URL="https://script.google.com/macros/s/AKfycbxEsU8M6JtTZXJLOfQBg-uU5G_F2vTSfMMYwnyPWP1JdzHlTWmz5wpnaADFLGm-4SMalw/exec";
+function sget(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function sset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function logRow(game,q,pick,ok){if(!LOG_URL)return;try{fetch(LOG_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name:UNAME,game:game,q:q,pick:pick,ok:ok?"O":"X"})})}catch(e){}}
+const RNO=+(new URLSearchParams(location.search).get("room")||0);
+let UNAME=sget("zep_name")||"",nameOK=!!UNAME&&RNO!==0,tries=0,firstBad="",logged=false;
+function drawName(){const b=document.getElementById("nmb");
+ if(nameOK){b.innerHTML=`<span><b>${UNAME.replace(/[<>&]/g,"")}</b> 님</span><a onclick="nameOK=false;drawName();render()">본인이 아니면 이름 바꾸기</a>`}
+ else{b.innerHTML=`<span class="need">먼저 이름을 적어 주세요</span><input id="nmIn" maxlength="20" placeholder="이름" value="${UNAME.replace(/"/g,"")}"><button onclick="setName()">확인</button>`;
+  const i=document.getElementById("nmIn");i.addEventListener("keydown",e=>{if(e.key==="Enter")setName()})}}
+function setName(){const v=document.getElementById("nmIn").value.trim();if(!v)return;
+ if(v!==sget("zep_name"))["waste","order","ppe"].forEach(g=>{try{localStorage.removeItem("zep_done_"+g)}catch(e){}});
+ sset("zep_name",v);UNAME=v;nameOK=true;drawName();render()}
 let A=[null,null,null,null,null],judged=false;
 const skip=k=>(k===2||k===3)&&A[0]==="아니오";
 function calc(){const s=A,iso=s[4]||"없음";
@@ -135,7 +154,7 @@ function render(){
   const bad=judged&&!skip(k)&&ROOM.ans[k]!==null&&A[k]!==ROOM.ans[k];return `<div class="step ${skip(k)?"skip":""} ${bad?"bad":""}"><div class="sh"><div class="st"><span class="sn">${k+1}</span>${s.q}</div><span class="pill">${skip(k)?"생략":(sel?sel[1]:"선택 전")}</span></div>
   <div class="ops" style="grid-template-columns:repeat(${s.o.length},1fr)">${s.o.map(o=>`<button class="op ${A[k]===o[0]&&!skip(k)?"on":""}" data-k="${k}" data-v="${o[0]}" ${skip(k)?"disabled":""}><b>${o[1]}</b><small>${o[2]}</small></button>`).join("")}</div>${bad&&ROOM.hint[k]?`<div class="hint">다시 생각해 볼까요? ${ROOM.hint[k]}</div>`:""}</div>`}).join("");
  document.querySelectorAll(".op").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;A[k]=b.dataset.v;judged=false;document.getElementById("jmsg").innerHTML="";render()});
- const done=A.every((v,k)=>skip(k)||v);document.getElementById("judge").disabled=!done;
+ const done=A.every((v,k)=>skip(k)||v);document.getElementById("judge").disabled=!done||!nameOK;
  const items=[["hand","💧","손위생",true,"처치 전후 손위생 (설사·C.difficile·노로 의심 시 물과 비누)"],
   ["glove","✋","장갑",r.glove,r.sterile?"멸균 장갑":"일회용 의료용 장갑"],
   ["mask","😷",r.n95?"N95":"마스크",r.mask||r.n95,r.n95?"N95 + 밀착 확인, 음압격리실":"수술용 마스크"],
@@ -154,7 +173,10 @@ function render(){
  window._txt=`[${label}] 권장 PPE: ${on.join(", ")} / 착용: ${don.join("→")} / 탈의: ${doff.join("→")}`}
 document.getElementById("reset").onclick=()=>{A=[null,null,null,null,null];judged=false;document.getElementById("jmsg").innerHTML="";render();scrollTo(0,0)};
 document.getElementById("judge").onclick=()=>{judged=true;const ok=A.every((v,k)=>skip(k)||v===ROOM.ans[k])&&ROOM.ans.every((v,k)=>v===null||A[k]===v);render();
+ tries++;const badList=ROOM.ans.map((v,k)=>(!skip(k)&&v!==null&&A[k]!==v)?k+1:null).filter(x=>x);if(tries===1)firstBad=badList.join(", ");
+ if(ok&&!logged){logged=true;const dx=(ROOM.pt.find(p=>p[0]==="진단명")||["",""])[1];
+  logRow("보호구선반",RNO+"번방 "+dx,tries===1?"한 번에 정답":tries+"번째 정답 / 처음 틀린 단계: "+firstBad,tries===1)}
  document.getElementById("jmsg").innerHTML=ok?`<div class="pass"><b style="color:var(--g);font-size:18px">${ROOM.msg}</b><p style="margin-top:10px;color:var(--mu)">보호구 선반 비밀번호</p><div class="code">${ROOM.code}</div><p style="color:var(--mu)">창을 닫고 병실 문에 입력하세요.</p></div>`:`<div class="fail">빨간 단계를 다시 골라 보세요.</div>`;
  if(!ok){const b=document.querySelector(".step.bad");if(b)b.scrollIntoView({behavior:"smooth",block:"center"})}};
-render();
+drawName();render();
 </script></body></html>
